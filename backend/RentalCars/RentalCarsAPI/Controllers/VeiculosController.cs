@@ -15,6 +15,10 @@ public class VeiculosController : ControllerBase
         _service = service;
     }
 
+    /// <summary>
+    /// Obtém a lista de todos os veículos registados no sistema.
+    /// </summary>
+    /// <returns>Lista de veículos</returns>
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
@@ -22,6 +26,11 @@ public class VeiculosController : ControllerBase
         return Ok(veiculos);
     }
 
+    /// <summary>
+    /// Obtém os dados de um veículo específico através do seu identificador.
+    /// </summary>
+    /// <param name="id">Identificador do veículo</param>
+    /// <returns>Veículo correspondente ou NotFound caso não exista</returns>
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetById(int id)
     {
@@ -34,8 +43,18 @@ public class VeiculosController : ControllerBase
         return Ok(veiculo);
     }
 
+    /// <summary>
+    /// Verifica a disponibilidade de um veículo num determinado intervalo de datas.
+    /// </summary>
+    /// <param name="veiculoId">Identificador do veículo</param>
+    /// <param name="inicio">Data de início do período</param>
+    /// <param name="fim">Data de fim do período</param>
+    /// <returns>Estado de disponibilidade do veículo no período indicado</returns>
     [HttpGet("disponibilidade")]
-    public async Task<IActionResult> CheckAvailability([FromQuery] int veiculoId, [FromQuery] DateTime inicio, [FromQuery] DateTime fim)
+    public async Task<IActionResult> CheckAvailability(
+        [FromQuery] int veiculoId,
+        [FromQuery] DateTime inicio,
+        [FromQuery] DateTime fim)
     {
         try
         {
@@ -55,8 +74,16 @@ public class VeiculosController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Obtém a lista de veículos disponíveis num determinado intervalo de datas.
+    /// </summary>
+    /// <param name="inicio">Data de início do período</param>
+    /// <param name="fim">Data de fim do período</param>
+    /// <returns>Lista de veículos disponíveis</returns>
     [HttpGet("disponiveis")]
-    public async Task<IActionResult> GetAvailable([FromQuery] DateTime inicio, [FromQuery] DateTime fim)
+    public async Task<IActionResult> GetAvailable(
+        [FromQuery] DateTime inicio,
+        [FromQuery] DateTime fim)
     {
         try
         {
@@ -69,6 +96,12 @@ public class VeiculosController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Cria um novo veículo no sistema.
+    /// Valida a existência de duplicados (ex: matrícula).
+    /// </summary>
+    /// <param name="dto">Dados do veículo</param>
+    /// <returns>Veículo criado</returns>
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] VeiculoCreateUpdateDto dto)
     {
@@ -83,6 +116,12 @@ public class VeiculosController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Atualiza os dados de um veículo existente.
+    /// </summary>
+    /// <param name="id">Identificador do veículo</param>
+    /// <param name="dto">Novos dados do veículo</param>
+    /// <returns>NoContent se atualizado com sucesso ou NotFound se não existir</returns>
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(int id, [FromBody] VeiculoCreateUpdateDto dto)
     {
@@ -102,6 +141,11 @@ public class VeiculosController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Remove um veículo do sistema.
+    /// </summary>
+    /// <param name="id">Identificador do veículo</param>
+    /// <returns>NoContent se removido com sucesso ou NotFound se não existir</returns>
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {

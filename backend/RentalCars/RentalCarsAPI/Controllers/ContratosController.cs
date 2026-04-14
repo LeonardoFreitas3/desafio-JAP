@@ -15,7 +15,10 @@ public class ContratosController : ControllerBase
         _service = service;
     }
 
-    // Get all contracts.
+    /// <summary>
+    /// Obtém a lista de todos os contratos de aluguer registados no sistema.
+    /// </summary>
+    /// <returns>Lista de contratos</returns>
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
@@ -23,7 +26,11 @@ public class ContratosController : ControllerBase
         return Ok(contratos);
     }
 
-    // Get a single contract by id.
+    /// <summary>
+    /// Obtém os dados de um contrato específico através do seu identificador.
+    /// </summary>
+    /// <param name="id">Identificador do contrato</param>
+    /// <returns>Contrato correspondente ou NotFound caso não exista</returns>
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetById(int id)
     {
@@ -37,7 +44,12 @@ public class ContratosController : ControllerBase
         return Ok(contrato);
     }
 
-    // Create a new contract.
+    /// <summary>
+    /// Cria um novo contrato de aluguer.
+    /// Valida a disponibilidade do veículo no período indicado e calcula o valor total do contrato.
+    /// </summary>
+    /// <param name="dto">Dados necessários para criação do contrato</param>
+    /// <returns>Contrato criado ou erro caso existam conflitos operacionais</returns>
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] ContratoCreateDto dto)
     {

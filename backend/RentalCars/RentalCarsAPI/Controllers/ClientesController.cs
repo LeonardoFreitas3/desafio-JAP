@@ -15,6 +15,10 @@ public class ClientesController : ControllerBase
         _service = service;
     }
 
+    /// <summary>
+    /// Obtém a lista de todos os clientes registados no sistema.
+    /// </summary>
+    /// <returns>Lista de clientes</returns>
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
@@ -22,6 +26,11 @@ public class ClientesController : ControllerBase
         return Ok(clientes);
     }
 
+    /// <summary>
+    /// Obtém os dados de um cliente específico através do seu identificador.
+    /// </summary>
+    /// <param name="id">Identificador do cliente</param>
+    /// <returns>Cliente correspondente ou NotFound caso não exista</returns>
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetById(int id)
     {
@@ -34,6 +43,12 @@ public class ClientesController : ControllerBase
         return Ok(cliente);
     }
 
+    /// <summary>
+    /// Cria um novo cliente no sistema.
+    /// Valida possíveis duplicações (email ou carta de condução).
+    /// </summary>
+    /// <param name="dto">Dados do cliente</param>
+    /// <returns>Cliente criado</returns>
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] ClienteCreateUpdateDto dto)
     {
@@ -48,6 +63,12 @@ public class ClientesController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Atualiza os dados de um cliente existente.
+    /// </summary>
+    /// <param name="id">Identificador do cliente</param>
+    /// <param name="dto">Novos dados do cliente</param>
+    /// <returns>NoContent se atualizado com sucesso ou NotFound se não existir</returns>
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(int id, [FromBody] ClienteCreateUpdateDto dto)
     {
@@ -67,6 +88,11 @@ public class ClientesController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Remove um cliente do sistema.
+    /// </summary>
+    /// <param name="id">Identificador do cliente</param>
+    /// <returns>NoContent se removido com sucesso ou NotFound se não existir</returns>
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {

@@ -5,27 +5,31 @@ using RentalCarsAPI.Models;
 
 namespace RentalCarsAPI.Services;
 
+// Serviço responsável pela gestão dos veículos
 public class VeiculoService
 {
     private readonly AppDbContext _context;
 
+    // Injeção do contexto da base de dados
     public VeiculoService(AppDbContext context)
     {
         _context = context;
     }
 
+    // Obtém todos os veículos ordenados por marca e modelo
     public async Task<List<VeiculoReadDto>> GetAllAsync()
     {
-        await RefreshVehicleStatusesAsync();
+        await RefreshVehicleStatusesAsync(); // Atualiza estados automaticamente
 
         return await _context.Veiculos
-            .AsNoTracking()
+            .AsNoTracking() // Sem tracking para melhor performance
             .OrderBy(v => v.Marca)
             .ThenBy(v => v.Modelo)
-            .Select(v => MapToReadDto(v))
+            .Select(v => MapToReadDto(v)) // Mapeia para DTO
             .ToListAsync();
     }
 
+    // Obtém um veículo pelo ID
     public async Task<VeiculoReadDto?> GetByIdAsync(int id)
     {
         await RefreshVehicleStatusesAsync();
@@ -37,10 +41,12 @@ public class VeiculoService
         return veiculo is null ? null : MapToReadDto(veiculo);
     }
 
+    // Cria um novo veículo
     public async Task<VeiculoReadDto> CreateAsync(VeiculoCreateUpdateDto dto)
     {
-        var normalizedPlate = dto.Matricula.Trim().ToUpper();
+        var normalizedPlate = dto.Matricula.Trim().ToUpper(); // Normaliza matrícula
 
+        // Verifica duplicados
         var duplicated = await _context.Veiculos
             .AnyAsync(v => v.Matricula == normalizedPlate);
 
@@ -49,6 +55,7 @@ public class VeiculoService
             throw new InvalidOperationException("A vehicle with the same license plate already exists.");
         }
 
+        // Criação da entidade
         var veiculo = new Veiculo
         {
             Marca = dto.Marca.Trim(),
@@ -66,6 +73,7 @@ public class VeiculoService
         return MapToReadDto(veiculo);
     }
 
+    // Atualiza um veículo existente
     public async Task<bool> UpdateAsync(int id, VeiculoCreateUpdateDto dto)
     {
         var veiculo = await _context.Veiculos.FirstOrDefaultAsync(v => v.Id == id);
@@ -76,6 +84,7 @@ public class VeiculoService
 
         var normalizedPlate = dto.Matricula.Trim().ToUpper();
 
+        // Verifica duplicação de matrícula
         var duplicated = await _context.Veiculos
             .AnyAsync(v => v.Id != id && v.Matricula == normalizedPlate);
 
@@ -84,15 +93,17 @@ public class VeiculoService
             throw new InvalidOperationException("Another vehicle already uses the same license plate.");
         }
 
+        // Verifica se há contratos ativos
         var hasActiveContracts = await _context.Contratos.AnyAsync(c =>
             c.VeiculoId == id && c.DataInicio <= DateTime.UtcNow && c.DataFim >= DateTime.UtcNow);
 
-        // Prevent forcing a rented vehicle to become available manually.
+        // Impede marcar como disponível se estiver alugado
         if (hasActiveContracts && dto.Estado == "Disponivel")
         {
             throw new InvalidOperationException("An active contract prevents this vehicle from being marked as available.");
         }
 
+        // Atualiza dados
         veiculo.Marca = dto.Marca.Trim();
         veiculo.Modelo = dto.Modelo.Trim();
         veiculo.Matricula = normalizedPlate;
@@ -105,6 +116,7 @@ public class VeiculoService
         return true;
     }
 
+    // Remove um veículo
     public async Task<bool> DeleteAsync(int id)
     {
         var veiculo = await _context.Veiculos.FirstOrDefaultAsync(v => v.Id == id);
@@ -113,6 +125,7 @@ public class VeiculoService
             return false;
         }
 
+        // Impede remoção se existirem contratos associados
         var hasContracts = await _context.Contratos.AnyAsync(c => c.VeiculoId == id);
         if (hasContracts)
         {
@@ -124,6 +137,7 @@ public class VeiculoService
         return true;
     }
 
+    // Verifica disponibilidade de um veículo num intervalo de datas
     public async Task<bool> IsDisponivelAsync(int veiculoId, DateTime inicio, DateTime fim)
     {
         if (fim <= inicio)
@@ -131,12 +145,14 @@ public class VeiculoService
             throw new InvalidOperationException("End date must be later than start date.");
         }
 
+        // Verifica sobreposição de contratos
         return !await _context.Contratos.AnyAsync(c =>
             c.VeiculoId == veiculoId &&
             inicio < c.DataFim &&
             fim > c.DataInicio);
     }
 
+    // Obtém lista de veículos disponíveis num período
     public async Task<List<VeiculoReadDto>> GetDisponiveisAsync(DateTime inicio, DateTime fim)
     {
         if (fim <= inicio)
@@ -144,12 +160,14 @@ public class VeiculoService
             throw new InvalidOperationException("End date must be later than start date.");
         }
 
+        // IDs de veículos indisponíveis
         var unavailableIds = await _context.Contratos
             .Where(c => inicio < c.DataFim && fim > c.DataInicio)
             .Select(c => c.VeiculoId)
             .Distinct()
             .ToListAsync();
 
+        // Retorna apenas veículos disponíveis
         return await _context.Veiculos
             .AsNoTracking()
             .Where(v => !unavailableIds.Contains(v.Id))
@@ -159,10 +177,12 @@ public class VeiculoService
             .ToListAsync();
     }
 
+    // Atualiza automaticamente o estado dos veículos
     public async Task RefreshVehicleStatusesAsync()
     {
         var now = DateTime.UtcNow;
 
+        // Veículos com contratos ativos
         var activeVehicleIds = await _context.Contratos
             .Where(c => c.DataInicio <= now && c.DataFim >= now)
             .Select(c => c.VeiculoId)
@@ -176,6 +196,7 @@ public class VeiculoService
         {
             var newStatus = activeVehicleIds.Contains(vehicle.Id) ? "Alugado" : "Disponivel";
 
+            // Atualiza estado se necessário
             if (vehicle.Estado != newStatus)
             {
                 vehicle.Estado = newStatus;
@@ -189,6 +210,7 @@ public class VeiculoService
         }
     }
 
+    // Converte entidade para DTO de leitura
     private static VeiculoReadDto MapToReadDto(Veiculo veiculo)
     {
         return new VeiculoReadDto
