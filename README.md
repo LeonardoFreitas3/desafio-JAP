@@ -189,7 +189,7 @@ Adicionalmente, o backend deve ter CORS configurado para permitir pedidos proven
 
 ## Base de Dados
 
-A aplicação utiliza **SQL Server** com **Entity Framework Core**.
+A aplicação utiliza **SQL Server** com **Entity Framework Core** (code first).
 
 As migrations são utilizadas para manter o esquema da base de dados sincronizado com o modelo da aplicação.
 
@@ -250,6 +250,44 @@ Utilizado para centralizar a comunicação com a API e simplificar as chamadas H
 ### 10. Regras de negócio no backend
 
 Validações críticas, como disponibilidade de veículos e cálculo de contratos, são tratadas no backend para garantir consistência e integridade dos dados.
+
+---
+
+## Diagramas de Arquitetura
+
+Para melhor compreensão da estrutura do sistema, foram desenvolvidos diagramas com base no modelo C4.
+
+### C2 — Diagrama de Containers
+
+![C2](diagramas/C2_Container_Sistema.png)
+
+Este diagrama apresenta a visão geral da arquitetura do sistema, identificando os principais contentores e a forma como interagem entre si.
+
+É possível observar a separação entre:
+- Frontend (aplicação Vue.js)
+- Backend (ASP.NET Core Web API em .NET 10)
+- Base de dados (SQL Server)
+
+O frontend comunica com o backend através de uma API REST (HTTP/JSON), e o backend acede à base de dados utilizando Entity Framework Core.
+
+---
+
+### C3 — Diagrama de Componentes do Backend
+
+![C3 Backend](diagramas/C3_Backend_Componentes.png)
+
+Este diagrama detalha a organização interna do backend.
+
+A arquitetura encontra-se estruturada em camadas:
+- Controllers: responsáveis por receber pedidos HTTP
+- Services: responsáveis pela lógica de negócio
+- Data Layer (AppDbContext + Entity Framework Core): responsável pelo acesso a dados
+
+São também utilizados:
+- DTOs para transferência de dados
+- Models para representar as entidades do domínio
+
+Esta separação permite garantir baixo acoplamento e melhor manutenção do código.
 
 ---
 
